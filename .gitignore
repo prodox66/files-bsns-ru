@@ -11,3 +11,6 @@
 /styles
 /user-*
 /prototype/
+
+# Keep Codex documentation and local instructions outside deployment.
+*.[mM][dD]
