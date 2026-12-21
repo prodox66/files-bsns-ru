@@ -11,7 +11,7 @@
             if (parts[this.settings.zero] === this.settings.usersLeaf) parts.shift();
             const url = new URL(this.settings.metadataRoute, this.settings.metadataDomain);
             if (parts[this.settings.zero] === 'prototype') { url.searchParams.set('action', 'prototype'); url.searchParams.set('hash', parts[this.settings.one] || ''); }
-            else { url.searchParams.set('username', parts[this.settings.zero] || ''); url.searchParams.set('action', parts[this.settings.one] === 'portfolio' ? 'portfolio' : 'profile'); url.searchParams.set('offset', String(this.offset)); }
+            else { url.searchParams.set('username', /^\d+$/.test(parts[this.settings.zero] || '') ? 'user-' + parts[this.settings.zero] : (parts[this.settings.zero] || '')); url.searchParams.set('action', parts[this.settings.one] === 'portfolio' ? 'portfolio' : 'profile'); url.searchParams.set('offset', String(this.offset)); }
             return url;
         }
         // Method: remote user text is rendered with textContent; response URLs must use HTTPS.

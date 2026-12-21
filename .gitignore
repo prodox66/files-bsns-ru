@@ -3,7 +3,8 @@
 /templates/resource-manifest.json
 
 # User files and the host-owned landing page remain outside this deployment repository.
-/users/
+/users/*
+!/users/.htaccess
 /index.html
 
 # Host-owned public library aliases and generated user landing pages stay outside Git.

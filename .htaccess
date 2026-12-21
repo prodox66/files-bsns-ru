@@ -1,3 +1,12 @@
+# BZN: private storage boundary; public portfolios are virtual routes, never directory listings.
+Options -Indexes
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteRule ^users/(?:[0-9]+|user-[0-9]+|[a-z0-9][a-z0-9_-]{2,59})/portfolio/?$ portfolio/index.html [L,NC]
+RewriteRule ^users(?:/|$) - [F,L,NC]
+RewriteRule ^user-[0-9]+/(?!portfolio/?$) - [F,L,NC]
+RewriteRule ^(?:CloudSignature\.php|UserStorage\.php|PresetSchema\.sql)$ - [F,L,NC]
+</IfModule>
 # BZN: deny Git files and directories at every depth.
 <IfModule mod_rewrite.c>
     RewriteEngine On
