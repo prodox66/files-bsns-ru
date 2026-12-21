@@ -2,7 +2,8 @@
 Options -Indexes
 <IfModule mod_rewrite.c>
 RewriteEngine On
-RewriteRule ^users/(?:[0-9]+|user-[0-9]+|[a-z0-9][a-z0-9_-]{2,59})/portfolio/?$ portfolio/index.html [L,NC]
+RewriteRule ^users/(?:[0-9]+|user-[0-9]+|[a-z0-9][a-z0-9_-]{2,59})(?:/portfolio)?(?:/index\.html)?/?$ portfolio/index.html [L,NC]
+RewriteRule ^user-[0-9]+(?:/portfolio)?(?:/index\.html)?/?$ portfolio/index.html [L,NC]
 RewriteRule ^users(?:/|$) - [F,L,NC]
 RewriteRule ^user-[0-9]+/(?!portfolio/?$) - [F,L,NC]
 RewriteRule ^(?:CloudSignature\.php|UserStorage\.php|PresetSchema\.sql)$ - [F,L,NC]

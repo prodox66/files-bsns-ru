@@ -1,8 +1,20 @@
 <?php
 declare(strict_types=1);
+/** Filesystem boundary: a static nginx location cannot traverse any personal directory. */
+function bznProtectUserDirectory(string $dir): void {
+    if (is_link($dir) || !is_dir($dir) || !chmod($dir,0700)) {
+        throw new RuntimeException('Cannot protect user directory');
+    }
+    clearstatcache(true,$dir);
+    // Unix mode bits, not Windows chmod emulation, protect the production files host.
+    if (PHP_OS_FAMILY !== 'Windows' && (fileperms($dir)&0777) !== 0700) {
+        throw new RuntimeException('Unexpected user directory permissions');
+    }
+}
 /** Provision one verified account or all accounts supplied by a trusted server-side provider. */
 function bznEnsureUserStorage(string $root, ?int $id = null, ?callable $allUsers = null): array {
     if (!is_dir($root) || is_link($root) || !is_file($root.'/.htaccess')) throw new InvalidArgumentException('Invalid storage root');
+    bznProtectUserDirectory($root);
     if ($id === null && $allUsers === null) throw new InvalidArgumentException('Account provider required');
     $ids = $id === null ? $allUsers() : [$id];
     $schema = file_get_contents(__DIR__.'/PresetSchema.sql');
@@ -18,15 +30,17 @@ function bznEnsureUserStorage(string $root, ?int $id = null, ?callable $allUsers
             if (is_link($base) || is_link($legacy)) throw new RuntimeException('Unexpected directory link');
             if (is_dir($legacy)) {
                 if (file_exists($base)) throw new RuntimeException('Legacy and numeric folders both exist');
+                bznProtectUserDirectory($legacy);
                 if (!rename($legacy,$base)) throw new RuntimeException('Legacy migration failed');
                 $migrated = true;
             }
-            foreach (['','sessions','templates','images','styles','SQLite','metadata','portfolio'] as $name) {
+            foreach (['','sessions','templates','images','styles','SQLite','metadata','portfolio','prototype','masks','options','shadows','textures','overlays','projects','settings','shared'] as $name) {
                 $dir = $name === '' ? $base : $base.'/'.$name;
                 $label = $name === '' ? 'user' : $name;
                 if (is_link($dir)) throw new RuntimeException('Unexpected directory link');
-                if (is_dir($dir)) { $existing[] = $label; continue; }
+                if (is_dir($dir)) { bznProtectUserDirectory($dir); $existing[] = $label; continue; }
                 if (!@mkdir($dir,0700) && !is_dir($dir)) throw new RuntimeException('Cannot create '.$label);
+                bznProtectUserDirectory($dir);
                 $created[] = $label;
             }
             $dbPath = $base.'/SQLite/Main.sqlite';

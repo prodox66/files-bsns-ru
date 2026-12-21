@@ -1,2 +1,3 @@
 Options -Indexes
-Require all denied
+# Expose only explicit generic public profile/portfolio viewer routes. No file reads.
+Require expr "%{REQUEST_URI} =~ m#^/users/(?:[0-9]+|user-[0-9]+|[a-z0-9][a-z0-9_-]{2,59})(?:/portfolio)?(?:/index\.html)?/?$#i"
