@@ -26,7 +26,22 @@ try {
     }
     $store=new BznSessionVersions($dir,$id);
     $reply=['ok'=>true,'owner'=>$id];
-    if ($op==='info') bznCloudReply(200,$reply+['latest'=>$store->versions()[0]??0]);
+    // Keep latest for JSON clients. Only published PNG pairs are eligible for restore.
+    if ($op==='info') {
+        $versions=$store->versions();
+        $png=null;
+        // Versions arrive in descending capture order. Skip pending or retired files.
+        foreach ($versions as $version) {
+            $candidate=$dir.'/'.$version.'.png';
+            if (is_link($candidate)||!is_file($candidate)) continue;
+            $bytes=filesize($candidate);
+            if ($bytes===false) throw new RuntimeException('Session metadata unavailable');
+            if (!$bytes) continue;
+            $png=['stamp'=>$version,'bytes'=>$bytes];
+            break;
+        }
+        bznCloudReply(200,$reply+['latest'=>$versions[0]??0,'png'=>$png]);
+    }
     if ($stamp<1000000000000||$stamp>9999999999999) bznCloudReply(400,['ok'=>false]);
     if ($op==='png'){
         require_once $package.'/Png.php';
