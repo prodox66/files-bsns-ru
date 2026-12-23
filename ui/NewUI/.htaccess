@@ -1,0 +1,9 @@
+# Only deployment-owned public template documents and their images live here.
+Options -Indexes
+<IfModule mod_headers.c>
+    <FilesMatch "(?i)(-template\.json|\.webp)$">
+        Header set Access-Control-Allow-Origin "*"
+        Header set Cache-Control "public, max-age=0, must-revalidate"
+        Header set X-Content-Type-Options "nosniff"
+    </FilesMatch>
+</IfModule>
