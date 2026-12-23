@@ -1,0 +1,15 @@
+# This directory contains public library data only. Private /users keeps its own policy.
+Options -Indexes
+<FilesMatch "(?i)(^\.|\.(?:lock|php[0-9]*|phtml|phar|cgi|pl|sh|py|bak|tmp)(?:\.|$))">
+    Require all denied
+</FilesMatch>
+<IfModule mod_headers.c>
+    # Anonymous public reads can be decoded in Canvas on any approved editor.
+    <FilesMatch "(?i)\.(?:webp|png|jpe?g|avif|gif|svg|mp4)$">
+        Header set Access-Control-Allow-Origin "*"
+        Header set X-Content-Type-Options "nosniff"
+        Header set Cache-Control "public, max-age=0, must-revalidate"
+        # The gallery appends a different revision whenever a file is replaced.
+        Header set Cache-Control "public, max-age=86400" "expr=%{QUERY_STRING} =~ m#(^|&)v=[0-9]+-[0-9]+-[0-9]+(&|$)#"
+    </FilesMatch>
+</IfModule>
